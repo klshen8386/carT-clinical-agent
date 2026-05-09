@@ -46,7 +46,7 @@ def run_loocv(proportions: pd.DataFrame, metadata: pd.DataFrame, task: str = "BC
         X_train_scaled = scaler.fit_transform(X_train)
         X_test_scaled = scaler.transform(X_test)
 
-        clf = LogisticRegression(max_iter=1000, C=1.0, solver="lbfgs")
+        clf = LogisticRegression(max_iter=1000, C=1.0, solver="lbfgs", random_state=42)
         clf.fit(X_train_scaled, y_train)
 
         y_scores[i] = clf.predict_proba(X_test_scaled)[0, 1]
@@ -55,9 +55,10 @@ def run_loocv(proportions: pd.DataFrame, metadata: pd.DataFrame, task: str = "BC
     auc = roc_auc_score(y_arr, y_scores)
     fpr, tpr, _ = roc_curve(y_arr, y_scores)
 
+    rng = np.random.RandomState(42)
     boot_aucs = []
     for _ in range(1000):
-        idx = resample(range(len(y_arr)), random_state=None)
+        idx = resample(range(len(y_arr)), random_state=rng)
         if len(np.unique(y_arr[idx])) < 2:
             continue
         boot_aucs.append(roc_auc_score(y_arr[idx], y_scores[idx]))
