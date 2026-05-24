@@ -1,3 +1,8 @@
+"""
+Streamlit multi-page app for CAR T outcome prediction: patient analysis,
+cohort LOOCV, and biomarker reference, driven by scGPT-FT cell type proportions.
+"""
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -362,7 +367,7 @@ st.sidebar.divider()
 st.sidebar.markdown(
     '<p class="sb-dataset">'
     'Bai et al. 2024<br>'
-    '<i>Science Advances</i><br>'
+    '<i>Nature</i><br>'
     'GSE262072 &nbsp;·&nbsp; N = 33<br>'
     'scGPT Fine-Tuned'
     '</p>',
@@ -374,16 +379,19 @@ st.sidebar.markdown('<p class="sb-notice">For research use only.</p>', unsafe_al
 # ── Cached data loaders ──────────────────────────────────────────────────────────
 @st.cache_data
 def load_metadata():
+    """Load cohort metadata CSV (patient_id, BCA_group)."""
     return pd.read_csv(META_PATH)
 
 
 @st.cache_data
 def load_predictions(model_key, cond_key):
+    """Load and concatenate per-cell prediction CSVs for all BCA groups."""
     return load_all_predictions(PRED_DIR, model_key, cond_key)
 
 
 @st.cache_data
 def load_stats(model_key, cond_key):
+    """Load pre-computed AUC and univariate stats CSVs, normalizing column names."""
     auc_path = os.path.join(STATS_DIR, f"auc_{model_key}_{cond_key}_BCAL_vs_rest.csv")
     uni_path = os.path.join(STATS_DIR, f"univariate_{model_key}_{cond_key}_BCAL_vs_rest.csv")
 
@@ -620,6 +628,7 @@ elif page == "Cohort LOOCV":
         unsafe_allow_html=True,
     )
 
+    # ── Controls ──
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
         model_label = st.selectbox("Model", list(MODEL_MAP.keys()))
@@ -641,6 +650,7 @@ elif page == "Cohort LOOCV":
             proportions = compute_proportions(pred_df, pred_col)
             result = run_loocv(proportions, metadata, task=task_key)
 
+        # ── Results: performance metrics ──
         st.divider()
         st.markdown('<p class="section-label">Model Performance</p>', unsafe_allow_html=True)
         m1, m2, m3 = st.columns(3)
@@ -649,6 +659,7 @@ elif page == "Cohort LOOCV":
         m3.metric("95% CI Upper", f"{result['ci_upper']:.3f}")
         st.divider()
 
+        # ── Results: ROC curve and confusion matrix ──
         col_left, col_right = st.columns(2)
 
         with col_left:
@@ -696,6 +707,7 @@ elif page == "Cohort LOOCV":
             st.pyplot(fig2, use_container_width=True)
             plt.close()
 
+        # ── Results: per-patient predictions ──
         st.divider()
         st.markdown('<p class="section-label">Per-Patient Predictions</p>', unsafe_allow_html=True)
         st.dataframe(result["per_patient_df"], hide_index=True)
@@ -709,6 +721,7 @@ elif page == "Biomarker Reference":
         unsafe_allow_html=True,
     )
 
+    # ── Controls ──
     col1, col2 = st.columns(2)
     with col1:
         model_label = st.selectbox("Model", list(MODEL_MAP.keys()))
@@ -719,6 +732,7 @@ elif page == "Biomarker Reference":
     cond_key = COND_MAP[cond_label]
     auc_df, uni_df = load_stats(model_key, cond_key)
 
+    # ── FDR filter ──
     fdr_thresh = st.slider("FDR q threshold", 0.01, 0.20, 0.05, 0.01)
 
     if not uni_df.empty:
@@ -751,6 +765,7 @@ elif page == "Biomarker Reference":
                 return ["background-color: #FEF9EC"] * len(row)
             return [""] * len(row)
 
+        # ── Lollipop chart ──
         st.divider()
         st.markdown('<p class="section-label">Biomarker Effect Sizes</p>', unsafe_allow_html=True)
         lollipop_df = uni_df[["cell_type", "spearman_rho", "fdr_q"]].copy()
@@ -758,6 +773,7 @@ elif page == "Biomarker Reference":
         st.pyplot(fig_lollipop, use_container_width=True)
         plt.close(fig_lollipop)
 
+        # ── Statistics table ──
         st.divider()
         st.markdown('<p class="section-label">Biomarker Statistics</p>', unsafe_allow_html=True)
         st.dataframe(

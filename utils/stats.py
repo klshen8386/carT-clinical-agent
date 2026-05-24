@@ -1,3 +1,5 @@
+"""Utilities for loading per-cell scGPT-FT predictions and computing per-patient cell type proportions."""
+
 import pandas as pd
 import numpy as np
 

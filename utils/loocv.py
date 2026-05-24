@@ -1,3 +1,5 @@
+"""LOOCV logistic regression pipeline for predicting B-cell aplasia outcome from cell type proportions."""
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -87,9 +89,6 @@ def run_loocv(proportions: pd.DataFrame, metadata: pd.DataFrame, task: str = "BC
 
 
 def get_per_patient_scores(proportions: pd.DataFrame, metadata: pd.DataFrame, task: str = "BCAL_vs_rest") -> pd.DataFrame:
-    """
-    Run LOOCV and return per-patient predicted probabilities indexed by Patient ID.
-    Wrapper around run_loocv() for use with st.cache_data on the Patient Analysis page.
-    """
+    """Run LOOCV and return per-patient predicted probabilities indexed by Patient ID."""
     result = run_loocv(proportions, metadata, task=task)
     return result["per_patient_df"].set_index("Patient ID")
