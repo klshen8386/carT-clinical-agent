@@ -59,7 +59,7 @@ carT-clinical-agent/
 
 The agent consumes pre-computed per-cell scGPT-FT prediction CSVs stored in `data/predictions/`. These files were produced by an upstream fine-tuning and inference pipeline that is archived separately:
 
-**[ZENODO DOI FOR PIPELINE — TO BE ADDED]**
+**DOI: [10.5281/zenodo.20389574](https://doi.org/10.5281/zenodo.20389574)**
 
 The source single-cell dataset is publicly available under accession **GSE262072** (Bai et al. 2024, *Nature*).
 
