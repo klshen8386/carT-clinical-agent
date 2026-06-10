@@ -2,7 +2,7 @@
 
 A Streamlit web application for predicting B-cell aplasia (BCA) outcome in CAR T-cell therapy patients. Given a patient's pre-infusion CAR T product, the agent uses single-cell foundation model (scGPT fine-tuned) cell type proportions to estimate the probability of sustained B-cell aplasia — a surrogate marker of durable CAR T efficacy — via leave-one-out cross-validated logistic regression. The cohort is drawn from Bai et al. 2024, *Nature* (GSE262072, N = 33).
 
-This repository accompanies a Nature Communications manuscript: **[CITATION TO BE ADDED UPON PUBLICATION]**
+This repository accompanies a manuscript: **[CITATION TO BE ADDED UPON PUBLICATION]**
 
 > **For research use only.** This tool is not validated for clinical decision-making and must not be used to guide patient care.
 
