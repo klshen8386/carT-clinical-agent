@@ -119,7 +119,7 @@ PRED_DIR = os.path.join(DATA_DIR, "predictions")
 STATS_DIR = os.path.join(DATA_DIR, "stats")
 META_PATH = os.path.join(DATA_DIR, "cohort_metadata.csv")
 
-MODEL_MAP = {"scGPT-FT": "scGPT_FT"}
+MODEL_MAP = {"scGPT-FT": "scGPT_FT", "scFoundation-FT": "scFoundation_FT"}
 COND_MAP = {"CD19-stimulated": "CD19", "Basal": "Basal"}
 
 st.set_page_config(
@@ -369,11 +369,16 @@ st.sidebar.markdown(
     'Bai et al. 2024<br>'
     '<i>Nature</i><br>'
     'GSE262072 &nbsp;·&nbsp; N = 33<br>'
-    'scGPT Fine-Tuned'
+    'scGPT-FT &amp; scFoundation-FT'
     '</p>',
     unsafe_allow_html=True,
 )
 st.sidebar.divider()
+st.sidebar.markdown(
+    '<p class="sb-notice">scGPT-FT is the primary, pre-specified model; '
+    'scFoundation-FT is shown for comparison.</p>',
+    unsafe_allow_html=True,
+)
 st.sidebar.markdown('<p class="sb-notice">For research use only.</p>', unsafe_allow_html=True)
 
 # ── Cached data loaders ──────────────────────────────────────────────────────────
